@@ -1,12 +1,12 @@
 apiVersion: autoscaling/v2
 kind: HorizontalPodAutoscaler
 metadata:
-  name: sre-capstone-hpa
+  name: final-hpa
 spec:
- scaleTargetRef:
+  scaleTargetRef:
     apiVersion: apps/v1
     kind: Deployment
-    name: final-appp
+    name: final-app
   minReplicas: 2
   maxReplicas: 10
   metrics:
@@ -15,7 +15,7 @@ spec:
         name: cpu
         target:
           type: Utilization
-          averageUtilization: 60   # Scale up when avg CPU > 60%
+          averageUtilization: 60
     - type: Resource
       resource:
         name: memory
@@ -24,13 +24,13 @@ spec:
           averageUtilization: 75
   behavior:
     scaleUp:
-      stabilizationWindowSeconds: 30   # React quickly to load spikes
+      stabilizationWindowSeconds: 30
       policies:
         - type: Pods
           value: 2
           periodSeconds: 30
     scaleDown:
-      stabilizationWindowSeconds: 120  # Be conservative scaling down
+      stabilizationWindowSeconds: 120
       policies:
         - type: Pods
           value: 1
