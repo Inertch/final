@@ -1,0 +1,7 @@
+Method,Name,Error,Occurrences,First Seen,Last Seen
+GET,/,"CatchResponseError('Expected 200, got 0')",607,2026-05-17T16:56:10Z,2026-05-17T17:01:03Z
+GET,/health,RemoteDisconnected('Remote end closed connection without response'),139,2026-05-17T16:56:09Z,2026-05-17T17:01:03Z
+GET,/orders,RemoteDisconnected('Remote end closed connection without response'),2,2026-05-17T16:57:13Z,2026-05-17T16:57:13Z
+GET,/products,CatchResponseError('Products returned 0'),524,2026-05-17T16:56:10Z,2026-05-17T17:01:03Z
+GET,/orders,CatchResponseError('Orders returned 0'),255,2026-05-17T16:56:11Z,2026-05-17T17:01:03Z
+GET,/health,"ConnectionResetError(10054, 'Удаленный хост принудительно разорвал существующее подключение', None, 10054, None)",1,2026-05-17T16:58:28Z,2026-05-17T16:58:28Z
