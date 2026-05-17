@@ -51,7 +51,7 @@ spec:
 apiVersion: v1
 kind: Service
 metadata:
-  name: sre-capstone-service
+  name: final-service
   labels:
     app: final-app
 spec:
