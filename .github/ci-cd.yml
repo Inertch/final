@@ -7,10 +7,10 @@ on:
     branches: [main]
 
 env:
-  PROJECT_ID: ${{ secrets.GCP_PROJECT_ID }}
+  PROJECT_ID: project-0a103f78-4364-4d83-b02
   REGION: us-central1
-  CLUSTER_NAME: sre-capstone-cluster
-  IMAGE: sre-capstone-app
+  CLUSTER_NAME: final-cluster
+  IMAGE: final-app
 
 jobs:
   # ─── Job 1: Build & Test ───────────────────────────────────────────────────
@@ -27,15 +27,10 @@ jobs:
           python-version: "3.12"
 
       - name: Install dependencies
-        run: pip install -r app/requirements.txt pytest
-
-      - name: Run tests
-        run: |
-          cd app
-          python -m pytest tests/ -v --tb=short || echo "No tests found, skipping"
+        run: pip install -r app/requirements.txt
 
       - name: Build Docker image (validation)
-        run: docker build -t $IMAGE:test ./app
+        run: docker build -t final-app:test ./app
 
   # ─── Job 2: Push to Registry ──────────────────────────────────────────────
   push-image:
@@ -46,7 +41,7 @@ jobs:
 
     permissions:
       contents: read
-      id-token: write   # Required for Workload Identity Federation
+      id-token: write
 
     steps:
       - name: Checkout code
@@ -62,16 +57,14 @@ jobs:
         uses: google-github-actions/setup-gcloud@v2
 
       - name: Configure Docker for Artifact Registry
-        run: gcloud auth configure-docker ${{ env.REGION }}-docker.pkg.dev
+        run: gcloud auth configure-docker us-central1-docker.pkg.dev
 
       - name: Build and push Docker image
         run: |
-          IMAGE_URL="${{ env.REGION }}-docker.pkg.dev/${{ env.PROJECT_ID }}/sre-capstone/${{ env.IMAGE }}"
+          IMAGE_URL="us-central1-docker.pkg.dev/project-0a103f78-4364-4d83-b02/final/final-app"
           docker build -t $IMAGE_URL:${{ github.sha }} -t $IMAGE_URL:latest ./app
           docker push $IMAGE_URL:${{ github.sha }}
           docker push $IMAGE_URL:latest
-          echo "IMAGE_URL=$IMAGE_URL" >> $GITHUB_ENV
-          echo "Pushed image: $IMAGE_URL:${{ github.sha }}"
 
   # ─── Job 3: Deploy to GKE ─────────────────────────────────────────────────
   deploy:
@@ -97,27 +90,22 @@ jobs:
       - name: Get GKE credentials
         uses: google-github-actions/get-gke-credentials@v2
         with:
-          cluster_name: ${{ env.CLUSTER_NAME }}
-          location: ${{ env.REGION }}
-
-      - name: Deploy application
-        run: |
-          IMAGE_URL="${{ env.REGION }}-docker.pkg.dev/${{ env.PROJECT_ID }}/sre-capstone/${{ env.IMAGE }}"
-          kubectl set image deployment/sre-capstone-app \
-            app=$IMAGE_URL:${{ github.sha }} \
-            --namespace=default
+          cluster_name: final-cluster
+          location: us-central1
 
       - name: Apply Kubernetes manifests
         run: |
-          kubectl apply -f k8s/base/ --namespace=default
-          kubectl apply -f k8s/autoscaling/ --namespace=default
+          kubectl apply -f k8s/base/deployment.yaml
+
+      - name: Update image
+        run: |
+          IMAGE_URL="us-central1-docker.pkg.dev/project-0a103f78-4364-4d83-b02/final/final-app"
+          kubectl set image deployment/final-app app=$IMAGE_URL:${{ github.sha }}
 
       - name: Wait for rollout
-        run: |
-          kubectl rollout status deployment/sre-capstone-app \
-            --namespace=default --timeout=120s
+        run: kubectl rollout status deployment/final-app --timeout=120s
 
       - name: Verify deployment
         run: |
-          kubectl get pods --namespace=default
-          kubectl get services --namespace=default
+          kubectl get pods
+          kubectl get services

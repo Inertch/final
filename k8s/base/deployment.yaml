@@ -1,19 +1,19 @@
 apiVersion: apps/v1
 kind: Deployment
 metadata:
-  name: sre-capstone-app
+  name: final-app
   labels:
-    app: sre-capstone-app
+    app: final-app
     version: "1.0"
 spec:
   replicas: 2
   selector:
     matchLabels:
-      app: sre-capstone-app
+      app: final-app
   template:
     metadata:
       labels:
-        app: sre-capstone-app
+        app: final-app
       annotations:
         # Tell Prometheus to scrape this pod
         prometheus.io/scrape: "true"
@@ -22,7 +22,7 @@ spec:
     spec:
       containers:
         - name: app
-          image: us-central1-docker.pkg.dev/YOUR_PROJECT/sre-capstone/sre-capstone-app:latest
+          image: us-central1-docker.pkg.dev/project-0a103f78-4364-4d83-b02/final/final-app:latest
           ports:
             - containerPort: 8080
           resources:
@@ -53,11 +53,11 @@ kind: Service
 metadata:
   name: sre-capstone-service
   labels:
-    app: sre-capstone-app
+    app: final-app
 spec:
   type: LoadBalancer
   selector:
-    app: sre-capstone-app
+    app: final-app
   ports:
     - protocol: TCP
       port: 80
