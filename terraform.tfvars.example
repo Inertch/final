@@ -1,0 +1,7 @@
+project_id     = "PROJECT_ID"
+region         = "region1"
+cluster_name   = "final"
+environment    = "production"
+machine_type   = "type"
+node_count     = 2
+max_node_count = 5
